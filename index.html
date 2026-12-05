@@ -3,718 +3,330 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CrystalAI Studio — 跨境水晶礼盒 AI 在线定制、智能报价与自动化工作台原型</title>
-  <style>
-    :root {
-      --bg: #0B1120;
-      --bg-card: #111827;
-      --bg-elev: #1E293B;
-      --ink: #F8FAFC;
-      --ink-sec: #94A3B8;
-      --border: rgba(148, 163, 184, 0.16);
-      --brand: #38BDF8;
-      --brand-deep: #0284C7;
-      --gold: #F59E0B;
-      --emerald: #10B981;
-      --font-sans: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-      --font-mono: "SF Mono", Menlo, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at 20% 0%, #172554 0%, #0B1120 48%);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 17, 32, 0.85);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1240px; margin: 0 auto; padding: 14px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .diamond-mark {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
-      display: grid; place-items: center; font-weight: 800; color: #fff;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
-    }
-    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 12px; color: var(--ink-sec); }
-    .pill {
-      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: rgba(56, 189, 248, 0.12); color: var(--brand); border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; display: flex; flex-direction: column; gap: 24px; }
-    .hero {
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap;
-      padding: 24px 28px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
-      border: 1px solid var(--border);
-    }
-    .hero h1 { margin: 8px 0 6px; font-size: 24px; letter-spacing: -0.02em; }
-    .hero p { margin: 0; color: var(--ink-sec); max-width: 720px; }
-    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tag {
-      font-size: 11px; padding: 3px 9px; border-radius: 6px;
-      background: rgba(16, 185, 129, 0.12); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.25);
-      font-weight: 600;
-    }
-    .grid-main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px 22px; display: flex; flex-direction: column; gap: 16px;
-    }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .step-num {
-      font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 5px;
-      background: rgba(56, 189, 248, 0.15); color: var(--brand);
-    }
-    .canvas-stage {
-      border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
-      background: #060A14; position: relative;
-    }
-    canvas { width: 100%; height: auto; display: block; }
-    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--ink-sec); }
-    input[type="text"], input[type="number"], select, textarea {
-      background: var(--bg-elev); color: var(--ink); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 13px; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--brand); }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn {
-      padding: 9px 15px; border-radius: 8px; border: 1px solid transparent;
-      font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
-    }
-    .btn-primary { background: linear-gradient(135deg, #0EA5E9, #2563EB); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
-    .btn-outline:hover { background: var(--bg-elev); }
-    .btn-emerald { background: #059669; color: #fff; }
-    .btn-emerald:hover { background: #047857; }
-    .quote-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .q-kpi {
-      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-    }
-    .q-kpi-label { font-size: 11px; color: var(--ink-sec); }
-    .q-kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--brand); }
-    .q-kpi-sub { font-size: 11px; color: var(--ink-sec); margin-top: 2px; }
-    .output-box {
-      background: #090F1E; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; font-family: var(--font-mono); font-size: 12px; color: #CBD5E1;
-      white-space: pre-wrap; max-height: 215px; overflow-y: auto; line-height: 1.6;
-    }
-    .tabs { display: flex; gap: 6px; background: var(--bg-elev); padding: 4px; border-radius: 9px; width: fit-content; }
-    .tab {
-      border: none; background: transparent; color: var(--ink-sec); padding: 6px 12px;
-      border-radius: 6px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .tab.active { background: #0EA5E9; color: #fff; }
-    .pipeline {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
-    }
-    .pipe-node {
-      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-      position: relative;
-    }
-    .pipe-node strong { display: block; font-size: 13px; margin: 6px 0 4px; color: #fff; }
-    .pipe-node p { margin: 0; font-size: 12px; color: var(--ink-sec); }
-    .pipe-tag { font-size: 10px; font-family: var(--font-mono); color: var(--gold); text-transform: uppercase; }
-    .cta-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-      padding: 20px 24px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .cta-bar h3 { margin: 0 0 4px; font-size: 16px; }
-    .cta-bar p { margin: 0; font-size: 13px; color: #CBD5E1; }
-    .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #10B981; color: #fff; padding: 9px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; display: none; z-index: 90;
-    }
-    @media (max-width: 960px) {
-      .grid-main, .pipeline { grid-template-columns: 1fr; }
-      .quote-kpis { grid-template-columns: 1fr; }
-    }
-  </style>
+  <title>CrystalCraft Studio — 3D 光学水晶在线定制、外贸 BOM 报价 PDF 与 AI 自动化工作台</title>
+  <meta name="description" content="专为跨境定制水晶礼盒工厂打造：Three.js 物理级 3D K9 水晶实时旋转预览、客户 Logo 激光内雕、透明工厂 BOM/CBM 运费核算、一键导出带 3D 图的英文正式报价 PDF、Shopify CSV 与 n8n 自动化工作流。" />
+  <script type="module" crossorigin src="./index-Ck-JZTLP.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-CXuZPccX.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="diamond-mark">◈</div>
-        <div>
-          <div class="brand-name">CrystalAI Studio <span style="font-weight:400;color:#94A3B8;">· 跨境水晶礼盒定制工厂 AI 工作台原型</span></div>
-          <div class="brand-sub">可交互业务 Demo · 覆盖在线定制预览 + 外贸智能报价 + Shopify/国际站英文 Listing + n8n/Dify 自动化蓝图</div>
+  <div class="shell">
+    <!-- Refined Editorial Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12 2 20 8.5 16.5 22 7.5 22 4 8.5 12 2"/>
+              <polyline points="4 8.5 12 11.5 20 8.5"/>
+              <line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-row">
+              <span class="brand-title">CrystalCraft Studio</span>
+              <span class="badge-pro">3D WebGL · 外贸 B2B 生产级工作台</span>
+            </div>
+            <div class="brand-sub">K9 光学水晶实时 3D 定制打样 · 工厂 BOM/材积核算 · 正式报价 PDF · Shopify &amp; n8n 一键交付</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btnDownloadN8nTop" type="button" class="btn btn-outline btn-sm">下载 n8n 自动化工作流 (.json)</button>
+          <button id="btnExportPdfTop" type="button" class="btn btn-primary btn-sm">导出英文正式报价单 PDF</button>
         </div>
       </div>
-      <span class="pill">Interactive Prototype · PoC v1.0</span>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div>
-        <div class="hero-badges">
-          <span class="tag">n8n / Dify / Coze</span>
-          <span class="tag">Shopify + 阿里国际站</span>
-          <span class="tag">钉钉 + ERP / 报价自动化</span>
-          <span class="tag">独立站自助定制出图</span>
+    <main class="container">
+      <!-- Primary 2-Column Studio -->
+      <section class="studio-split">
+        <!-- LEFT: Real 3D WebGL Physical Glass Crystal Stage -->
+        <div class="card stage-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">01 · REAL-TIME 3D OPTICAL K9 PROOFING</span>
+              <h2>3D 物理折射水晶在线打样台 <span class="hint-pill">可鼠标 360° 拖拽旋转 / 滚轮缩放</span></h2>
+            </div>
+            <div class="stage-btns">
+              <button id="btnToggleSpin" type="button" class="btn btn-ghost btn-xs active-toggle">自动旋转：开</button>
+              <button id="btnCapturePack" type="button" class="btn btn-outline btn-xs">一键抓取三视角主图 PNG</button>
+            </div>
+          </div>
+
+          <div class="viewport-frame">
+            <div id="threeContainer" class="three-container"></div>
+            <div class="camera-bar" role="group" aria-label="快捷视角切换">
+              <button type="button" class="cam-btn" data-cam="front">正面主图</button>
+              <button type="button" class="cam-btn" data-cam="left">左 45° 展示</button>
+              <button type="button" class="cam-btn" data-cam="right">右 45° 展示</button>
+              <button type="button" class="cam-btn" data-cam="top">顶部切面</button>
+              <span class="cam-sep"></span>
+              <button id="btnSnapSingle" type="button" class="cam-btn cam-primary">导出当前高清图</button>
+            </div>
+          </div>
+
+          <!-- Customization Controls -->
+          <div class="control-sections">
+            <div class="ctrl-grid">
+              <div class="field">
+                <label for="selShape">水晶器型（真实 3D 几何体）</label>
+                <select id="selShape">
+                  <option value="tower">钻切高塔奖杯 (80×60×210mm)</option>
+                  <option value="cube">3D 激光内雕方体 (80×80×120mm)</option>
+                  <option value="octagon">八角斜切纪念盘 (160×160×35mm)</option>
+                  <option value="iceberg">冰山切面雕塑奖座 (115×45×195mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selCraft">定制工艺与质感</label>
+                <select id="selCraft">
+                  <option value="gold" selected>UV 鎏金浮雕烫印（金属光泽）</option>
+                  <option value="laser">3D 激光磨砂内雕（经典白雕）</option>
+                  <option value="uvcolor">高清全彩 UV 直印（还原 Logo 原色）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selScene">棚拍背景风格</label>
+                <select id="selScene">
+                  <option value="dark" selected>暗夜奢华颁奖展柜（默认 · 高级折射）</option>
+                  <option value="gallery">轻奢画廊暖白展台</option>
+                  <option value="white">纯白电商主图（Shopify / Amazon）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selLed">底座 LED 光效</label>
+                <select id="selLed">
+                  <option value="ice">冰川蓝冷光</option>
+                  <option value="champagne">暖香槟金光</option>
+                  <option value="violet">极光紫光</option>
+                  <option value="none">关闭底座灯光</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ctrl-grid ctrl-grid-3">
+              <div class="field">
+                <label for="inpLine1">主刻字（奖项 / 主题）</label>
+                <input id="inpLine1" type="text" value="EXCELLENCE AWARD" />
+              </div>
+              <div class="field">
+                <label for="inpLine2">副标题 / 年份</label>
+                <input id="inpLine2" type="text" value="2026 ANNUAL HONORS" />
+              </div>
+              <div class="field">
+                <label for="inpLine3">客户公司 / 获奖人</label>
+                <input id="inpLine3" type="text" value="ACME GLOBAL INC." />
+              </div>
+            </div>
+
+            <div class="ctrl-grid ctrl-grid-3">
+              <div class="field">
+                <label for="inpLogo">上传客户企业 Logo (PNG/SVG)</label>
+                <input id="inpLogo" type="file" accept="image/*" class="file-input" />
+              </div>
+              <div class="field">
+                <label for="selFont">刻字字体风格</label>
+                <select id="selFont">
+                  <option value="serif">经典衬线体 (Classic Serif)</option>
+                  <option value="sans">现代无衬线 (Modern Sans)</option>
+                  <option value="mono">精雕等宽体 (Precision Mono)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rngLogoScale">Logo 缩放与位置 (<span id="lblScaleVal" class="tabular">100%</span>)</label>
+                <div class="slider-pair">
+                  <input id="rngLogoScale" type="range" min="0.5" max="1.6" step="0.05" value="1.0" title="Logo 缩放" />
+                  <input id="rngLogoY" type="range" min="-35" max="35" step="5" value="0" title="Logo 上下微调" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <h1>专为欧美定制水晶礼盒外贸工厂设计的 AI 增长与自动化工作台</h1>
-        <p>本演示页面直接将贵司最核心的 3 个变现痛点做成可点击交互原型：<strong>① 欧美客户上传 Logo/刻字秒出水晶效果图</strong>、<strong>② 按 MOQ/工艺/DDP 条款实时核算报价并生成英文报价邮件</strong>、<strong>③ 一键生成 Shopify 与阿里国际站高转化英文 Listing</strong>。</p>
-      </div>
-    </section>
 
-    <div class="grid-main">
-      <!-- Left: Live Visual Customization Preview -->
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title"><span class="step-num">MODULE 01</span> 独立站 AI 水晶在线定制预览器</h2>
-          <button id="btnDownloadMockup" class="btn btn-outline" style="padding:5px 10px;font-size:12px;">导出高清效果图 PNG</button>
-        </div>
+        <!-- RIGHT: Real Editable B2B Factory BOM Costing & Export Quotation Engine -->
+        <div class="card quote-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">02 · TRANSPARENT FACTORY BOM &amp; LOGISTICS QUOTING</span>
+              <h2>工厂透明 BOM 成本与阶梯外贸报价引擎</h2>
+            </div>
+            <span id="skuBadge" class="sku-pill tabular">SKU: K9-TWR-2026</span>
+          </div>
 
-        <div class="canvas-stage">
-          <canvas id="crystalCanvas" width="760" height="460"></canvas>
-        </div>
+          <!-- Order & Client Header -->
+          <div class="ctrl-grid">
+            <div class="field">
+              <label for="inpFactoryName">我方工厂英文名（写入报价单 PDF）</label>
+              <input id="inpFactoryName" type="text" value="ZHEJIANG OPTICAL CRYSTAL ARTS CO., LTD." />
+            </div>
+            <div class="field">
+              <label for="inpBuyerName">海外客户公司名（写入报价单 PDF）</label>
+              <input id="inpBuyerName" type="text" value="ACME CORPORATE GIFTING INC." />
+            </div>
+            <div class="field">
+              <label for="inpQty">当前询盘数量 MOQ（件）</label>
+              <input id="inpQty" type="number" min="10" step="10" value="300" class="tabular" />
+            </div>
+            <div class="field">
+              <label for="selTerm">对外报价贸易条款</label>
+              <select id="selTerm">
+                <option value="FOB">FOB 宁波 / 上海港</option>
+                <option value="DDP_SEA">DDP 美欧海派双清包税到门</option>
+                <option value="DDP_AIR">DDP 美欧空派双清包税到门</option>
+                <option value="EXW">EXW 工厂出厂价</option>
+              </select>
+            </div>
+          </div>
 
-        <div class="controls-grid">
-          <div class="field">
-            <label>水晶器型（K9 光学级水晶）</label>
-            <select id="selShape">
-              <option value="diamond">钻切斜面奖杯（Executive Trophy）</option>
-              <option value="cube">3D 激光内雕方体（Laser Cube）</option>
-              <option value="octagon">八角企业周年水晶盘（Octagon Plaque）</option>
-            </select>
+          <!-- Editable Factory BOM Inputs (Real factory utility!) -->
+          <div class="bom-panel">
+            <div class="bom-head">
+              <span>工厂真实 BOM 与物流参数（全项可按贵厂实际成本修改）</span>
+              <select id="selBox" class="select-inline" aria-label="礼盒包装选择">
+                <option value="silk">绸布黑礼盒 (¥14)</option>
+                <option value="magnet">磁吸烫金盒 (¥24)</option>
+                <option value="kraft">缓冲环保盒 (¥6)</option>
+              </select>
+            </div>
+            <div class="bom-grid">
+              <div class="bom-item">
+                <label for="inpBlankRmb">毛坯成本 (¥)</label>
+                <input id="inpBlankRmb" type="number" step="1" value="42" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpCraftRmb">加工费 (¥)</label>
+                <input id="inpCraftRmb" type="number" step="1" value="16" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpBoxRmb">礼盒成本 (¥)</label>
+                <input id="inpBoxRmb" type="number" step="1" value="14" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpMargin">目标毛利 (%)</label>
+                <input id="inpMargin" type="number" step="1" min="5" max="75" value="38" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpWeightKg">单件重 (kg)</label>
+                <input id="inpWeightKg" type="number" step="0.05" value="1.15" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpRate">汇率 USD/¥</label>
+                <input id="inpRate" type="number" step="0.01" value="7.22" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpSeaRate">海派 ¥/kg</label>
+                <input id="inpSeaRate" type="number" step="1" value="14" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpAirRate">空派 ¥/kg</label>
+                <input id="inpAirRate" type="number" step="1" value="46" class="tabular" />
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label>工艺与灯效风格</label>
-            <select id="selCraft">
-              <option value="laser">3D 激光内雕磨砂白（经典欧美热销）</option>
-              <option value="gold">UV 鎏金浮雕彩印（高端企业定制）</option>
-              <option value="led">幻彩 LED 底座光效（礼盒演示）</option>
-            </select>
+
+          <!-- KPI Output Cards -->
+          <div class="kpi-strip">
+            <div class="kpi-box kpi-primary">
+              <span class="kpi-lbl">建议对外单价 (<span id="lblTermTag">FOB</span>)</span>
+              <strong id="kpiUnitUsd" class="kpi-num tabular">$0.00</strong>
+              <span id="kpiUnitRmb" class="kpi-sub tabular">约 ¥0.00 / 件 · BOM ¥0.00</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">整单成交额</span>
+              <strong id="kpiTotalUsd" class="kpi-num tabular">$0</strong>
+              <span id="kpiProfitRmb" class="kpi-sub tabular">工厂预估毛利 ¥0</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">外贸装箱与材积</span>
+              <strong id="kpiLogistics" class="kpi-num tabular">0 箱</strong>
+              <span id="kpiWeightCbm" class="kpi-sub tabular">0 kg · 0.00 CBM</span>
+            </div>
           </div>
-          <div class="field">
-            <label>主标题刻字（客户公司 / 奖项名）</label>
-            <input id="inpLine1" type="text" value="EXCELLENCE AWARD 2026" />
+
+          <!-- 4-Tier MOQ Table -->
+          <div class="tier-wrap">
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th>MOQ 阶梯</th>
+                  <th class="num">EXW 出厂</th>
+                  <th class="num">FOB 港交</th>
+                  <th class="num">DDP 海派</th>
+                  <th class="num">DDP 空派</th>
+                  <th class="num">箱数 / CBM</th>
+                </tr>
+              </thead>
+              <tbody id="tierTbody"></tbody>
+            </table>
           </div>
-          <div class="field">
-            <label>副标题 / 获奖人 / 周年纪念</label>
-            <input id="inpLine2" type="text" value="PRESENTED TO ACME GLOBAL INC." />
-          </div>
-          <div class="field">
-            <label>渲染场景背景</label>
-            <select id="selScene">
-              <option value="studio">暗夜蓝宝石奢华展厅（高客单 B2B）</option>
-              <option value="desk">欧美高管胡桃木桌面（场景种草图）</option>
-              <option value="white">纯白电商主图（Shopify / Amazon）</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>上传客户企业 Logo（可选，本地实时合成）</label>
-            <input id="inpLogo" type="file" accept="image/*" style="padding:6px 8px;" />
+
+          <!-- Real Deliverable Export Buttons -->
+          <div class="export-actions">
+            <button id="btnExportPdf" type="button" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>一键生成正式报价单 PDF（含 3D 效果图）</span>
+            </button>
+            <button id="btnExportShopify" type="button" class="btn btn-emerald">导出 Shopify 可导入 CSV</button>
+            <button id="btnDownloadN8n" type="button" class="btn btn-outline">下载可导入 n8n 工作流 JSON</button>
           </div>
         </div>
       </section>
 
-      <!-- Right: Smart Export Quote + AI Listing -->
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title"><span class="step-num">MODULE 02</span> 外贸智能阶梯报价 &amp; AI 英文内容生成</h2>
-        </div>
-
-        <div class="controls-grid">
-          <div class="field">
-            <label>采购数量 MOQ（件）</label>
-            <input id="inpQty" type="number" min="10" step="10" value="300" />
+      <!-- Bottom Section: Ready-to-Send Sales Copy + Real n8n/Dify Pipeline Architecture -->
+      <section class="bottom-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">03 · AUTOMATED EXPORT COPYWRITING</span>
+              <h2>一键生成可直接发送的外贸邮件与电商 Listing</h2>
+            </div>
+            <div class="seg-tabs">
+              <button type="button" class="seg-btn active" data-copy="email">英文正式报价邮件</button>
+              <button type="button" class="seg-btn" data-copy="shopify">Shopify 独立站详情</button>
+              <button type="button" class="seg-btn" data-copy="alibaba">阿里国际站 SEO</button>
+            </div>
           </div>
-          <div class="field">
-            <label>贸易条款（Incoterms）</label>
-            <select id="selTerm">
-              <option value="FOB">FOB 宁波 / 上海</option>
-              <option value="DDP_AIR">DDP 美欧空派包税到门</option>
-              <option value="DDP_SEA">DDP 美欧海派快船到门</option>
-              <option value="EXW">EXW 工厂出厂价</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>礼盒包装规格</label>
-            <select id="selBox">
-              <option value="silk">高档丝绸内衬定制盒（+$2.2/套）</option>
-              <option value="magnet">磁吸烫金 Logo 礼盒（+$3.8/套）</option>
-              <option value="std">标准安全缓冲纸盒（+$0.8/套）</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>目标销售平台 / 语言</label>
-            <select id="selPlatform">
-              <option value="shopify">Shopify 欧美独立站（高溢价 DTC/B2B）</option>
-              <option value="alibaba">阿里国际站（RFQ / 批发关键词优化）</option>
-            </select>
+          <pre id="copyBox" class="copy-box"></pre>
+          <div class="copy-footer">
+            <span class="copy-note">所有价格、MOQ、材质与交期均与上方工厂 BOM 实时联动</span>
+            <button id="btnCopyText" type="button" class="btn btn-outline btn-sm">复制当前文案</button>
           </div>
         </div>
 
-        <div class="quote-kpis">
-          <div class="q-kpi">
-            <div class="q-kpi-label">建议对外单价</div>
-            <div id="valUnitUsd" class="q-kpi-val tabular">$18.40</div>
-            <div id="valUnitRmb" class="q-kpi-sub tabular">约 ¥133.40 / 件</div>
+        <div class="card arch-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">04 · PRODUCTION AI WORKFLOW DELIVERY</span>
+              <h2>工厂端到端自动化落地路径（已含可导入 n8n JSON）</h2>
+            </div>
           </div>
-          <div class="q-kpi">
-            <div class="q-kpi-label">整单预估总额</div>
-            <div id="valTotalUsd" class="q-kpi-val tabular" style="color:#34D399;">$5,520</div>
-            <div id="valTotalRmb" class="q-kpi-sub tabular">约 ¥40,020 RMB</div>
-          </div>
-          <div class="q-kpi">
-            <div class="q-kpi-label">预估毛利 / 交期</div>
-            <div id="valMargin" class="q-kpi-val tabular" style="color:#FBBF24;">38.5%</div>
-            <div id="valLeadTime" class="q-kpi-sub">打样 3 天 · 大货 12 天</div>
-          </div>
-        </div>
-
-        <div class="tabs">
-          <button id="tabQuote" class="tab active" type="button">英文正式报价邮件</button>
-          <button id="tabListing" class="tab" type="button">Shopify / 国际站 Listing</button>
-          <button id="tabSocial" class="tab" type="button">TikTok / IG 种草文案</button>
-        </div>
-
-        <div id="aiOutput" class="output-box"></div>
-
-        <div class="btn-row">
-          <button id="btnCopyOutput" class="btn btn-primary" type="button">一键复制当前文案</button>
-          <button id="btnPushDingTalk" class="btn btn-emerald" type="button">模拟推送至钉钉审批流 →</button>
+          <ol class="arch-list">
+            <li>
+              <strong>独立站 3D 定制插件嵌入（Shopify / WooCommerce）</strong>
+              <p>海外买家自助上传 Logo 预览 3D 水晶效果并提交询盘，替代人工反复 PS 做效果图，询盘转化率直接拉升。</p>
+            </li>
+            <li>
+              <strong>n8n 自动化报价与钉钉审批流（点击上方即可下载真实 JSON）</strong>
+              <p>Webhook 接住询盘 → 按贵厂 BOM 与货代价目表自动算价 → 自动生成英文报价 PDF 与回复邮件 → 推送钉钉业务群审批。</p>
+            </li>
+            <li>
+              <strong>Shopify + 阿里国际站批量铺品与 AI 场景图流水线</strong>
+              <p>白底图经 Flux/SD 批量生成欧美办公桌/颁奖礼场景图，结合 Dify 自动产出多语种 SEO 标题与五点，API 一键上架。</p>
+            </li>
+            <li>
+              <strong>按阶段小步快跑交付（首期 7 天上线可验证模块）</strong>
+              <p>提供全部源码、n8n/Dify 蓝图与业务团队实操培训。独立全栈与 AI 工程团队直连：<code>zid.liu11@gmail.com</code></p>
+            </li>
+          </ol>
         </div>
       </section>
-    </div>
+    </main>
 
-    <!-- Automation Architecture Blueprint -->
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title"><span class="step-num">ARCHITECTURE</span> 生产级 n8n + Dify + 钉钉 + Shopify 自动化落地蓝图（可按模块分期交付）</h2>
-      </div>
-      <div class="pipeline">
-        <div class="pipe-node">
-          <span class="pipe-tag">Step 1 · 获客与自助设计</span>
-          <strong>独立站定制插件</strong>
-          <p>欧美买家上传 Logo/文案，调用 Flux/SD + 3D 模板 10 秒生成水晶定制效果图，自动留资转询盘。</p>
-        </div>
-        <div class="pipe-node">
-          <span class="pipe-tag">Step 2 · 智能报价引擎</span>
-          <strong>n8n + Excel 成本表</strong>
-          <p>自动读取克重、包装、国际物流渠道阶梯价，输出英文 PDF 报价单并同步至业务员草稿箱。</p>
-        </div>
-        <div class="pipe-node">
-          <span class="pipe-tag">Step 3 · 电商批量上架</span>
-          <strong>Dify + Shopify/国际站 API</strong>
-          <p>一张工厂白底图 → 自动生成 5 套欧美桌面/颁奖场景图 + SEO 标题五点，定时批量上架。</p>
-        </div>
-        <div class="pipe-node">
-          <span class="pipe-tag">Step 4 · 社媒与开发信</span>
-          <strong>AI 社媒矩阵 + 客户背调</strong>
-          <p>自动抓取欧美礼品采购商邮箱与社媒主页，生成个性化破冰开发信并接入 CRM 自动跟进。</p>
-        </div>
-        <div class="pipe-node">
-          <span class="pipe-tag">Step 5 · 内部运营预警</span>
-          <strong>钉钉机器人 + 物流追踪</strong>
-          <p>17TRACK/货代 API 定时巡检延误包裹，异常订单与大额询盘实时推送钉钉群告警。</p>
-        </div>
-      </div>
-    </section>
+    <footer class="footer">
+      <span>CrystalCraft Studio v2.0 · Real-Time Three.js PBR Optical K9 Crystal + Commercial B2B Quoting Engine</span>
+      <span>支持按外贸工厂品类（水晶 / 奖杯 / 礼盒 / 保温杯 / 包装定制）专属定制部署 · zid.liu11@gmail.com</span>
+    </footer>
+  </div>
 
-    <section class="cta-bar">
-      <div>
-        <h3>落地方式：按阶段小步快跑，首期 7 天交付可上线 MVP（含源码、工作流文件与团队培训）</h3>
-        <p>支持独立全栈交付（Python / TypeScript / n8n / Dify / Coze / Shopify API / 钉钉机器人），每周可投入 20–30 小时，支持按项目包或里程碑结算。</p>
-      </div>
-      <div class="btn-row">
-        <button id="btnCopyContact" class="btn btn-primary" type="button">复制联系邮箱（zid.liu11@gmail.com）</button>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    const canvas = document.getElementById('crystalCanvas');
-    const ctx = canvas.getContext('2d');
-    let uploadedLogo = null;
-    let activeOutTab = 'quote';
-
-    const els = {
-      shape: document.getElementById('selShape'),
-      craft: document.getElementById('selCraft'),
-      line1: document.getElementById('inpLine1'),
-      line2: document.getElementById('inpLine2'),
-      scene: document.getElementById('selScene'),
-      logo: document.getElementById('inpLogo'),
-      qty: document.getElementById('inpQty'),
-      term: document.getElementById('selTerm'),
-      box: document.getElementById('selBox'),
-      platform: document.getElementById('selPlatform'),
-      unitUsd: document.getElementById('valUnitUsd'),
-      unitRmb: document.getElementById('valUnitRmb'),
-      totalUsd: document.getElementById('valTotalUsd'),
-      totalRmb: document.getElementById('valTotalRmb'),
-      margin: document.getElementById('valMargin'),
-      leadTime: document.getElementById('valLeadTime'),
-      aiOutput: document.getElementById('aiOutput'),
-      toast: document.getElementById('toast'),
-    };
-
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.style.display = 'block';
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { els.toast.style.display = 'none'; }, 2400);
-    }
-
-    function drawCrystal() {
-      const w = canvas.width, h = canvas.height;
-      const scene = els.scene.value;
-      const shape = els.shape.value;
-      const craft = els.craft.value;
-      const line1 = (els.line1.value || 'EXCELLENCE AWARD').toUpperCase();
-      const line2 = (els.line2.value || 'CORPORATE GIFTING').toUpperCase();
-
-      ctx.clearRect(0, 0, w, h);
-
-      // 1. Scene background
-      if (scene === 'white') {
-        ctx.fillStyle = '#F8FAFC';
-        ctx.fillRect(0, 0, w, h);
-        const g = ctx.createRadialGradient(w/2, h*0.84, 20, w/2, h*0.84, 280);
-        g.addColorStop(0, 'rgba(15, 23, 42, 0.14)');
-        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      } else if (scene === 'desk') {
-        const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#1C1917');
-        bg.addColorStop(0.68, '#292524');
-        bg.addColorStop(0.68, '#451A03');
-        bg.addColorStop(1, '#271206');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-        const warm = ctx.createRadialGradient(w*0.5, h*0.32, 20, w*0.5, h*0.32, 340);
-        warm.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
-        warm.addColorStop(1, 'rgba(251, 191, 36, 0)');
-        ctx.fillStyle = warm;
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        const bg = ctx.createRadialGradient(w/2, h*0.35, 30, w/2, h*0.5, 440);
-        bg.addColorStop(0, '#1E3A8A');
-        bg.addColorStop(0.55, '#0F172A');
-        bg.addColorStop(1, '#020617');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // LED Base glow
-      if (craft === 'led') {
-        const led = ctx.createRadialGradient(w/2, h*0.79, 10, w/2, h*0.62, 240);
-        led.addColorStop(0, 'rgba(56, 189, 248, 0.72)');
-        led.addColorStop(0.5, 'rgba(139, 92, 246, 0.25)');
-        led.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = led;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // Pedestal Base
-      const baseGrad = ctx.createLinearGradient(w/2 - 140, h*0.78, w/2 + 140, h*0.86);
-      baseGrad.addColorStop(0, '#0F172A');
-      baseGrad.addColorStop(0.5, '#334155');
-      baseGrad.addColorStop(1, '#0F172A');
-      ctx.fillStyle = baseGrad;
-      ctx.beginPath();
-      ctx.roundRect(w/2 - 135, h*0.77, 270, 36, 6);
-      ctx.fill();
-      ctx.strokeStyle = craft === 'led' ? 'rgba(56,189,248,0.85)' : 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Crystal Body Path
-      ctx.save();
-      ctx.beginPath();
-      if (shape === 'diamond') {
-        ctx.moveTo(w/2, 54);
-        ctx.lineTo(w/2 + 128, 128);
-        ctx.lineTo(w/2 + 104, h*0.77);
-        ctx.lineTo(w/2 - 104, h*0.77);
-        ctx.lineTo(w/2 - 128, 128);
-      } else if (shape === 'cube') {
-        ctx.moveTo(w/2 - 118, 92);
-        ctx.lineTo(w/2 + 118, 92);
-        ctx.lineTo(w/2 + 118, h*0.77);
-        ctx.lineTo(w/2 - 118, h*0.77);
-      } else {
-        const cx = w/2, cy = 216, r = 138;
-        for (let i = 0; i < 8; i++) {
-          const ang = (Math.PI / 8) + i * (Math.PI / 4);
-          const px = cx + Math.cos(ang) * r;
-          const py = cy + Math.sin(ang) * r;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-      }
-      ctx.closePath();
-
-      // Glass fill & refraction gradient
-      const glass = ctx.createLinearGradient(w/2 - 130, 60, w/2 + 130, h*0.77);
-      if (scene === 'white') {
-        glass.addColorStop(0, 'rgba(224, 242, 254, 0.85)');
-        glass.addColorStop(0.45, 'rgba(241, 245, 249, 0.72)');
-        glass.addColorStop(1, 'rgba(186, 230, 253, 0.92)');
-      } else {
-        glass.addColorStop(0, 'rgba(224, 242, 254, 0.34)');
-        glass.addColorStop(0.4, 'rgba(148, 163, 184, 0.14)');
-        glass.addColorStop(0.75, 'rgba(56, 189, 248, 0.22)');
-        glass.addColorStop(1, 'rgba(255, 255, 255, 0.28)');
-      }
-      ctx.fillStyle = glass;
-      ctx.fill();
-
-      // Specular bevel highlight inside crystal
-      ctx.save();
-      ctx.clip();
-      const sheen = ctx.createLinearGradient(w/2 - 150, 70, w/2 + 60, 290);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.42)');
-      sheen.addColorStop(0.45, 'rgba(255,255,255,0.04)');
-      sheen.addColorStop(0.55, 'rgba(255,255,255,0.22)');
-      sheen.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sheen;
-      ctx.fillRect(0, 0, w, h);
-
-      // Inner chamfer facets
-      ctx.strokeStyle = scene === 'white' ? 'rgba(56, 189, 248, 0.45)' : 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(w/2 - 92, 114, 184, 212);
-
-      // Logo or Geometric Crest
-      const inkMain = craft === 'gold'
-        ? '#FBBF24'
-        : scene === 'white' ? '#1E3A8A' : 'rgba(241, 245, 249, 0.94)';
-      const inkSub = craft === 'gold'
-        ? '#FDE68A'
-        : scene === 'white' ? '#475569' : 'rgba(203, 213, 225, 0.85)';
-
-      if (uploadedLogo) {
-        const maxS = 72;
-        const ratio = Math.min(maxS / uploadedLogo.width, maxS / uploadedLogo.height);
-        const lw = uploadedLogo.width * ratio;
-        const lh = uploadedLogo.height * ratio;
-        ctx.globalAlpha = 0.9;
-        ctx.drawImage(uploadedLogo, w/2 - lw/2, 134, lw, lh);
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.strokeStyle = inkMain;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(w/2, 136); ctx.lineTo(w/2 + 24, 162); ctx.lineTo(w/2, 188); ctx.lineTo(w/2 - 24, 162);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(w/2, 146); ctx.lineTo(w/2 + 12, 162); ctx.lineTo(w/2, 178); ctx.lineTo(w/2 - 12, 162);
-        ctx.closePath();
-        ctx.fillStyle = inkMain;
-        ctx.globalAlpha = 0.28;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      // Engraved Text
-      ctx.textAlign = 'center';
-      ctx.shadowColor = craft === 'gold' ? 'rgba(245,158,11,0.45)' : 'rgba(56,189,248,0.45)';
-      ctx.shadowBlur = 8;
-      ctx.fillStyle = inkMain;
-      ctx.font = '700 17px "Inter", "PingFang SC", sans-serif';
-      ctx.fillText(line1.slice(0, 26), w/2, 238);
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = inkSub;
-      ctx.font = '500 12px "Inter", "PingFang SC", sans-serif';
-      ctx.fillText(line2.slice(0, 34), w/2, 266);
-
-      // Decorative etched divider
-      ctx.strokeStyle = inkMain;
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(w/2 - 52, 286); ctx.lineTo(w/2 + 52, 286);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      ctx.font = '500 10px "SF Mono", monospace';
-      ctx.fillStyle = inkSub;
-      ctx.fillText('OPTICAL GRADE K9 CRYSTAL · CUSTOM LASER ETCHED', w/2, 308);
-      ctx.restore();
-
-      // Outer crystal edge glow
-      ctx.strokeStyle = scene === 'white' ? 'rgba(2, 132, 199, 0.55)' : 'rgba(224, 242, 254, 0.72)';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.restore();
-
-      // Corner Watermark Tag
-      ctx.fillStyle = scene === 'white' ? 'rgba(15,23,42,0.55)' : 'rgba(248,250,252,0.55)';
-      ctx.font = '600 11px "SF Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('LIVE CLIENT PREVIEW · 3D K9 CRYSTAL MOCKUP ENGINE', 18, h - 16);
-    }
-
-    function updateQuoteAndCopy() {
-      const qty = Math.max(10, Number(els.qty.value) || 100);
-      const shapeBase = { diamond: 9.8, cube: 8.6, octagon: 10.5 }[els.shape.value];
-      const craftAdd = { laser: 1.5, gold: 2.9, led: 3.4 }[els.craft.value];
-      const boxAdd = { silk: 2.2, magnet: 3.8, std: 0.8 }[els.box.value];
-      const freightAdd = { EXW: 0, FOB: 0.9, DDP_SEA: 2.6, DDP_AIR: 6.4 }[els.term.value];
-      const discount = qty >= 1000 ? 0.82 : qty >= 500 ? 0.88 : qty >= 200 ? 0.94 : 1.0;
-
-      const factoryCost = (shapeBase + craftAdd + boxAdd) * discount;
-      const unitUsd = Number(((factoryCost * 1.55) + freightAdd).toFixed(2));
-      const rate = 7.25;
-      const totalUsd = Math.round(unitUsd * qty);
-      const marginPct = (((unitUsd - freightAdd - factoryCost) / unitUsd) * 100).toFixed(1);
-      const leadDays = qty >= 500 ? '15–18 天' : '10–12 天';
-
-      els.unitUsd.textContent = `$${unitUsd.toFixed(2)}`;
-      els.unitRmb.textContent = `约 ¥${(unitUsd * rate).toFixed(2)} / 件`;
-      els.totalUsd.textContent = `$${totalUsd.toLocaleString('en-US')}`;
-      els.totalRmb.textContent = `约 ¥${Math.round(totalUsd * rate).toLocaleString('zh-CN')} RMB`;
-      els.margin.textContent = `${marginPct}%`;
-      els.leadTime.textContent = `打样 3 天 · 大货 ${leadDays}`;
-
-      const shapeName = {
-        diamond: 'Optical K9 Faceted Crystal Trophy Award',
-        cube: '3D Laser Engraved Optical K9 Crystal Cube',
-        octagon: 'Beveled Octagon K9 Crystal Recognition Plaque',
-      }[els.shape.value];
-      const craftName = {
-        laser: '3D Subsurface Laser Etching',
-        gold: 'UV Metallic Gold Embossed Printing',
-        led: '3D Laser Engraving with Multicolor LED Base',
-      }[els.craft.value];
-
-      const line1 = els.line1.value || 'EXCELLENCE AWARD 2026';
-
-      if (activeOutTab === 'quote') {
-        els.aiOutput.textContent =
-`Subject: Quotation & Custom Digital Mockup — ${shapeName} (${qty} pcs)
-
-Dear Procurement Team,
-
-Thank you for your inquiry! Based on your custom engraving ("${line1}") and preferred ${craftName}, we have prepared an instant digital proof and factory-direct quotation from our 18-year crystal manufacturing facility:
-
-• Item: ${shapeName} (Optical Grade K9 Crystal)
-• Craftsmanship: ${craftName}
-• Packaging: Custom Protective Gift Box (${els.box.options[els.box.selectedIndex].text.split('（')[0]})
-• Quantity: ${qty} pcs | Trade Term: ${els.term.value}
-• Unit Price: USD $${unitUsd.toFixed(2)} / pc (Total: USD $${totalUsd.toLocaleString('en-US')})
-• Lead Time: 3 days for physical sample | ${leadDays} for mass production
-
-Attached is your custom crystal preview mockup. Reply to confirm logo vector file (.AI/.PDF) and we will start pre-production proof within 24 hours.
-
-Best regards,
-Export Sales Team`;
-      } else if (activeOutTab === 'listing') {
-        const isAlibaba = els.platform.value === 'alibaba';
-        els.aiOutput.textContent = isAlibaba ?
-`[Alibaba International SEO Title]
-Factory Wholesale Custom Logo ${shapeName} ${craftName} Corporate Recognition Luxury Gift Box MOQ ${qty}
-
-[5 High-Converting Bullet Points]
-1. 18-Year Direct K9 Crystal Manufacturer — Optical-grade bubble-free clarity with precision diamond-cut bevels.
-2. Free 24H Digital Proofing — Upload company logo & text for instant ${craftName} layout confirmation.
-3. Low MOQ & Flexible Terms — Supports EXW / FOB / Door-to-Door DDP shipping to US & Europe.
-4. Executive Gift-Ready Packaging — Custom foil-stamped magnetic/silk-lined presentation boxes included.
-5. Strict 3-Stage QC Inspection — Breakage-proof export cartons with <0.1% transit damage rate.
-
-[Backend Search Keywords]
-custom crystal award trophy, personalized k9 crystal corporate gift, 3d laser engraved crystal wholesale, employee appreciation trophy manufacturer`
-        :
-`[Shopify US/EU Product Title]
-Personalized ${shapeName} — Custom Company Logo & Engraved Corporate Recognition Gift
-
-[Product Story & Conversion Copy]
-Celebrate milestones that actually feel timeless. Hand-polished from optical-grade K9 crystal and customized with ${craftName}, each award catches ambient light with gallery-level brilliance.
-
-✓ Instant Online Logo & Text Preview before checkout
-✓ Complimentary luxury presentation gift box included
-✓ Express US/EU Corporate Delivery — bulk tier pricing from $${unitUsd.toFixed(2)}/unit`;
-      } else {
-        els.aiOutput.textContent =
-`[TikTok / Instagram Reels 15s Script]
-Hook (0–3s): "Watch a plain block of K9 optical crystal turn into a luxury CEO award in 60 seconds ✨"
-Visual (3–10s): Close-up of 3D subsurface laser beam etching "${line1}" inside crystal + LED base reveal.
-CTA (10–15s): "18 years crafting custom crystal gifts for US & EU brands. Comment 'QUOTE' or tap bio to preview your logo live!"
-
-Hashtags: #CustomCrystalAward #CorporateGifts #LaserEngraving #B2BGifting #FactoryDirect #LuxuryTrophy`;
-      }
-    }
-
-    ['change', 'input'].forEach((evt) => {
-      [els.shape, els.craft, els.line1, els.line2, els.scene, els.qty, els.term, els.box, els.platform].forEach((el) => {
-        el.addEventListener(evt, () => { drawCrystal(); updateQuoteAndCopy(); });
-      });
-    });
-
-    els.logo.addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const img = new Image();
-      img.onload = () => { uploadedLogo = img; drawCrystal(); showToast('已实时将客户 Logo 合成至水晶内部预览'); };
-      img.src = URL.createObjectURL(f);
-    });
-
-    document.getElementById('btnDownloadMockup').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = 'crystal-custom-mockup.png';
-      a.click();
-      showToast('高清定制水晶效果图 PNG 已导出');
-    });
-
-    const tabs = [
-      ['tabQuote', 'quote'],
-      ['tabListing', 'listing'],
-      ['tabSocial', 'social'],
-    ];
-    tabs.forEach(([id, key]) => {
-      document.getElementById(id).addEventListener('click', () => {
-        activeOutTab = key;
-        tabs.forEach(([tid]) => document.getElementById(tid).classList.toggle('active', tid === id));
-        updateQuoteAndCopy();
-      });
-    });
-
-    document.getElementById('btnCopyOutput').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(els.aiOutput.textContent);
-      showToast('已复制到剪贴板，可直接发送给海外客户或粘贴上架');
-    });
-
-    document.getElementById('btnPushDingTalk').addEventListener('click', () => {
-      showToast('演示：已触发 n8n Webhook → 报价单与效果图已推送至钉钉业务审批群');
-    });
-
-    document.getElementById('btnCopyContact').addEventListener('click', async () => {
-      await navigator.clipboard.writeText('zid.liu11@gmail.com');
-      showToast('已复制联系邮箱：zid.liu11@gmail.com');
-    });
-
-    drawCrystal();
-    updateQuoteAndCopy();
-  </script>
+  <div id="toast" class="toast hidden" role="status"></div>
 </body>
 </html>
