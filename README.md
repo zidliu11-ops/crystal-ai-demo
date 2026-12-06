@@ -39,7 +39,7 @@ npm run build # 输出静态构建产物
 
 ## 🤝 企业定制开发 / 7 天敏捷一期交付
 
-本架构可快速复用于 **水晶礼盒、灯具、包装彩盒、家具、五金配件、工业机电** 等各类定制出口制造企业的 3D 在线选型报价与 AI 业务流自动化：
+本架构可快速复用于 **高端光学水晶、奖杯摆件、灯具、包装彩盒、家具、五金配件、工业机电** 等各类定制出口制造企业的 3D 在线选型报价与 AI 业务流自动化：
 
 - **联系邮箱**：`zid.liu11@gmail.com`（欢迎发送品类与现有报价流程，当天出拆解方案）
 - **更多开源作品集**：[极简效率工坊总控主页 ↗](https://zidliu11-ops.github.io/) · [TwinCraft 3D 工业数字孪生演示台 ↗](https://zidliu11-ops.github.io/twincraft-3d/) · [5 合 1 外贸 AI n8n 开源工作流 ↗](https://github.com/zidliu11-ops/export-ai-n8n-workflows)
