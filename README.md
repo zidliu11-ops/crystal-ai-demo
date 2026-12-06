@@ -2,7 +2,7 @@
 
 # 💎 CrystalCraft Studio v2.0
 
-**面向跨境外贸制造工厂的 Three.js PBR 3D 光学水晶实时定制打样 + 工厂 BOM / 材积 CBM 报价 PDF + Shopify CSV & n8n 工作流工作台**
+**面向跨境外贸制造工厂的 Three.js PBR 3D 光学水晶实时定制打样 + 工厂 BOM / 材积 CBM 报价 PDF + Shopify CSV & n8n 工作流工作台（MIT 开源）**
 
 ### 👉 [点击直接在线 3D 交互体验（手机 / PC 浏览器秒开）↗](https://zidliu11-ops.github.io/crystal-ai-demo/)
 
@@ -25,13 +25,25 @@
 
 ---
 
+## 🛠️ 本地开发与源码验证（MIT 开源可审计）
+
+本仓库已完整包含未混淆源码（`src/`）、BOM/材积定价单元测试（`tests/`）及 Vite 构建产物：
+
+```bash
+npm install
+npm test      # 运行 BOM 与材积 CBM 定价单测
+npm run build # 输出静态构建产物
+```
+
+---
+
 ## 🤝 企业定制开发 / 7 天敏捷一期交付
 
 本架构可快速复用于 **水晶礼盒、灯具、包装彩盒、家具、五金配件、工业机电** 等各类定制出口制造企业的 3D 在线选型报价与 AI 业务流自动化：
 
 - **联系邮箱**：`zid.liu11@gmail.com`（欢迎发送品类与现有报价流程，当天出拆解方案）
-- **更多开源作品集**：[极简效率工坊总控主页 ↗](https://zidliu11-ops.github.io/) · [5 合 1 外贸 AI n8n 开源工作流 ↗](https://github.com/zidliu11-ops/export-ai-n8n-workflows)
+- **更多开源作品集**：[极简效率工坊总控主页 ↗](https://zidliu11-ops.github.io/) · [TwinCraft 3D 工业数字孪生演示台 ↗](https://zidliu11-ops.github.io/twincraft-3d/) · [5 合 1 外贸 AI n8n 开源工作流 ↗](https://github.com/zidliu11-ops/export-ai-n8n-workflows)
 
 <p align="left">
-  <img src="https://raw.githubusercontent.com/zidliu11-ops/export-ai-n8n-workflows/main/wechat-tip-qr.jpg" width="190" alt="微信赞赏码" />
+  <img src="https://zidliu11-ops.github.io/wechat-tip-qr.jpg" width="190" alt="微信赞赏码" />
 </p>

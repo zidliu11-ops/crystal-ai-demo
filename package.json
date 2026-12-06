@@ -1,0 +1,19 @@
+{
+  "name": "crystal-studio",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "CrystalCraft Studio — 3D WebGL 光学水晶在线定制、外贸 BOM 报价 PDF 与自动化工作台",
+  "scripts": {
+    "dev": "vite --port 5175",
+    "build": "vite build",
+    "preview": "vite preview --port 4175",
+    "test": "node tests/pricing.test.mjs"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.5"
+  }
+}

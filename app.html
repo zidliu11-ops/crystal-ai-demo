@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrystalCraft Studio — 3D 光学水晶在线定制、外贸 BOM 报价 PDF 与 AI 自动化工作台</title>
+  <meta name="description" content="专为跨境定制水晶礼盒工厂打造：Three.js 物理级 3D K9 水晶实时旋转预览、客户 Logo 激光内雕、透明工厂 BOM/CBM 运费核算、一键导出带 3D 图的英文正式报价 PDF、Shopify CSV 与 n8n 自动化工作流。" />
+  <meta property="og:image" content="https://zidliu11-ops.github.io/wechat-tip-qr.jpg" />
+  <link rel="stylesheet" href="./src/style.css" />
+  <style>
+    .crystal-tip-modal {
+      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px); display: grid; place-items: center; padding: 18px;
+    }
+    .crystal-tip-modal.hidden { display: none !important; }
+    .crystal-tip-box {
+      background: #fff; border-radius: 16px; max-width: 480px; width: 100%; padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); display: flex; flex-direction: column; gap: 14px;
+    }
+    .crystal-tip-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .crystal-tip-top h3 { margin: 0; font-size: 16px; color: #0F172A; }
+    .crystal-tip-close {
+      border: none; background: #F1F5F9; width: 28px; height: 28px; border-radius: 7px;
+      font-size: 18px; cursor: pointer; color: #475569;
+    }
+    .crystal-tip-pay {
+      display: flex; gap: 14px; align-items: center; background: #FAFBFD;
+      border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;
+    }
+    .crystal-tip-pay img { width: 108px; height: 108px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid #E2E8F0; }
+    .crystal-tip-pay p { margin: 4px 0 0; font-size: 12.5px; color: #475569; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Refined Editorial Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12 2 20 8.5 16.5 22 7.5 22 4 8.5 12 2"/>
+              <polyline points="4 8.5 12 11.5 20 8.5"/>
+              <line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-row">
+              <span class="brand-title">CrystalCraft Studio</span>
+              <span class="badge-pro">3D WebGL · 外贸 B2B 生产级工作台</span>
+            </div>
+            <div class="brand-sub">K9 光学水晶实时 3D 定制打样 · 工厂 BOM/材积核算 · 正式报价 PDF · Shopify &amp; n8n 一键交付</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btnDownloadN8nTop" type="button" class="btn btn-outline btn-sm">下载 n8n 自动化工作流 (.json)</button>
+          <button id="btnExportPdfTop" type="button" class="btn btn-primary btn-sm">导出英文正式报价单 PDF</button>
+          <button id="btnOpenCrystalTip" type="button" class="btn btn-outline btn-sm">☕ 赞赏 / 定制</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Primary 2-Column Studio -->
+      <section class="studio-split">
+        <!-- LEFT: Real 3D WebGL Physical Glass Crystal Stage -->
+        <div class="card stage-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">01 · REAL-TIME 3D OPTICAL K9 PROOFING</span>
+              <h2>3D 物理折射水晶在线打样台 <span class="hint-pill">可鼠标 360° 拖拽旋转 / 滚轮缩放</span></h2>
+            </div>
+            <div class="stage-btns">
+              <button id="btnToggleSpin" type="button" class="btn btn-ghost btn-xs active-toggle">自动旋转：开</button>
+              <button id="btnCapturePack" type="button" class="btn btn-outline btn-xs">一键抓取三视角主图 PNG</button>
+            </div>
+          </div>
+
+          <div class="viewport-frame">
+            <div id="threeContainer" class="three-container"></div>
+            <div class="camera-bar" role="group" aria-label="快捷视角切换">
+              <button type="button" class="cam-btn" data-cam="front">正面主图</button>
+              <button type="button" class="cam-btn" data-cam="left">左 45° 展示</button>
+              <button type="button" class="cam-btn" data-cam="right">右 45° 展示</button>
+              <button type="button" class="cam-btn" data-cam="top">顶部切面</button>
+              <span class="cam-sep"></span>
+              <button id="btnSnapSingle" type="button" class="cam-btn cam-primary">导出当前高清图</button>
+            </div>
+          </div>
+
+          <!-- Customization Controls -->
+          <div class="control-sections">
+            <div class="ctrl-grid">
+              <div class="field">
+                <label for="selShape">水晶器型（真实 3D 几何体）</label>
+                <select id="selShape">
+                  <option value="tower">钻切高塔奖杯 (80×60×210mm)</option>
+                  <option value="cube">3D 激光内雕方体 (80×80×120mm)</option>
+                  <option value="octagon">八角斜切纪念盘 (160×160×35mm)</option>
+                  <option value="iceberg">冰山切面雕塑奖座 (115×45×195mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selCraft">定制工艺与质感</label>
+                <select id="selCraft">
+                  <option value="gold" selected>UV 鎏金浮雕烫印（金属光泽）</option>
+                  <option value="laser">3D 激光磨砂内雕（经典白雕）</option>
+                  <option value="uvcolor">高清全彩 UV 直印（还原 Logo 原色）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selScene">棚拍背景风格</label>
+                <select id="selScene">
+                  <option value="dark" selected>暗夜奢华颁奖展柜（默认 · 高级折射）</option>
+                  <option value="gallery">轻奢画廊暖白展台</option>
+                  <option value="white">纯白电商主图（Shopify / Amazon）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selLed">底座 LED 光效</label>
+                <select id="selLed">
+                  <option value="ice">冰川蓝冷光</option>
+                  <option value="champagne">暖香槟金光</option>
+                  <option value="violet">极光紫光</option>
+                  <option value="none">关闭底座灯光</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ctrl-grid ctrl-grid-3">
+              <div class="field">
+                <label for="inpLine1">主刻字（奖项 / 主题）</label>
+                <input id="inpLine1" type="text" value="EXCELLENCE AWARD" />
+              </div>
+              <div class="field">
+                <label for="inpLine2">副标题 / 年份</label>
+                <input id="inpLine2" type="text" value="2026 ANNUAL HONORS" />
+              </div>
+              <div class="field">
+                <label for="inpLine3">客户公司 / 获奖人</label>
+                <input id="inpLine3" type="text" value="ACME GLOBAL INC." />
+              </div>
+            </div>
+
+            <div class="ctrl-grid ctrl-grid-3">
+              <div class="field">
+                <label for="inpLogo">上传客户企业 Logo (PNG/SVG)</label>
+                <input id="inpLogo" type="file" accept="image/*" class="file-input" />
+              </div>
+              <div class="field">
+                <label for="selFont">刻字字体风格</label>
+                <select id="selFont">
+                  <option value="serif">经典衬线体 (Classic Serif)</option>
+                  <option value="sans">现代无衬线 (Modern Sans)</option>
+                  <option value="mono">精雕等宽体 (Precision Mono)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rngLogoScale">Logo 缩放与位置 (<span id="lblScaleVal" class="tabular">100%</span>)</label>
+                <div class="slider-pair">
+                  <input id="rngLogoScale" type="range" min="0.5" max="1.6" step="0.05" value="1.0" title="Logo 缩放" />
+                  <input id="rngLogoY" type="range" min="-35" max="35" step="5" value="0" title="Logo 上下微调" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Real Editable B2B Factory BOM Costing & Export Quotation Engine -->
+        <div class="card quote-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">02 · TRANSPARENT FACTORY BOM &amp; LOGISTICS QUOTING</span>
+              <h2>工厂透明 BOM 成本与阶梯外贸报价引擎</h2>
+            </div>
+            <span id="skuBadge" class="sku-pill tabular">SKU: K9-TWR-2026</span>
+          </div>
+
+          <!-- Order & Client Header -->
+          <div class="ctrl-grid">
+            <div class="field">
+              <label for="inpFactoryName">我方工厂英文名（写入报价单 PDF）</label>
+              <input id="inpFactoryName" type="text" value="ZHEJIANG OPTICAL CRYSTAL ARTS CO., LTD." />
+            </div>
+            <div class="field">
+              <label for="inpBuyerName">海外客户公司名（写入报价单 PDF）</label>
+              <input id="inpBuyerName" type="text" value="ACME CORPORATE GIFTING INC." />
+            </div>
+            <div class="field">
+              <label for="inpQty">当前询盘数量 MOQ（件）</label>
+              <input id="inpQty" type="number" min="10" step="10" value="300" class="tabular" />
+            </div>
+            <div class="field">
+              <label for="selTerm">对外报价贸易条款</label>
+              <select id="selTerm">
+                <option value="FOB">FOB 宁波 / 上海港</option>
+                <option value="DDP_SEA">DDP 美欧海派双清包税到门</option>
+                <option value="DDP_AIR">DDP 美欧空派双清包税到门</option>
+                <option value="EXW">EXW 工厂出厂价</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Editable Factory BOM Inputs (Real factory utility!) -->
+          <div class="bom-panel">
+            <div class="bom-head">
+              <span>工厂真实 BOM 与物流参数（全项可按贵厂实际成本修改）</span>
+              <select id="selBox" class="select-inline" aria-label="礼盒包装选择">
+                <option value="silk">绸布黑礼盒 (¥14)</option>
+                <option value="magnet">磁吸烫金盒 (¥24)</option>
+                <option value="kraft">缓冲环保盒 (¥6)</option>
+              </select>
+            </div>
+            <div class="bom-grid">
+              <div class="bom-item">
+                <label for="inpBlankRmb">毛坯成本 (¥)</label>
+                <input id="inpBlankRmb" type="number" step="1" value="42" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpCraftRmb">加工费 (¥)</label>
+                <input id="inpCraftRmb" type="number" step="1" value="16" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpBoxRmb">礼盒成本 (¥)</label>
+                <input id="inpBoxRmb" type="number" step="1" value="14" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpMargin">目标毛利 (%)</label>
+                <input id="inpMargin" type="number" step="1" min="5" max="75" value="38" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpWeightKg">单件重 (kg)</label>
+                <input id="inpWeightKg" type="number" step="0.05" value="1.15" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpRate">汇率 USD/¥</label>
+                <input id="inpRate" type="number" step="0.01" value="7.22" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpSeaRate">海派 ¥/kg</label>
+                <input id="inpSeaRate" type="number" step="1" value="14" class="tabular" />
+              </div>
+              <div class="bom-item">
+                <label for="inpAirRate">空派 ¥/kg</label>
+                <input id="inpAirRate" type="number" step="1" value="46" class="tabular" />
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Output Cards -->
+          <div class="kpi-strip">
+            <div class="kpi-box kpi-primary">
+              <span class="kpi-lbl">建议对外单价 (<span id="lblTermTag">FOB</span>)</span>
+              <strong id="kpiUnitUsd" class="kpi-num tabular">$0.00</strong>
+              <span id="kpiUnitRmb" class="kpi-sub tabular">约 ¥0.00 / 件 · BOM ¥0.00</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">整单成交额</span>
+              <strong id="kpiTotalUsd" class="kpi-num tabular">$0</strong>
+              <span id="kpiProfitRmb" class="kpi-sub tabular">工厂预估毛利 ¥0</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-lbl">外贸装箱与材积</span>
+              <strong id="kpiLogistics" class="kpi-num tabular">0 箱</strong>
+              <span id="kpiWeightCbm" class="kpi-sub tabular">0 kg · 0.00 CBM</span>
+            </div>
+          </div>
+
+          <!-- 4-Tier MOQ Table -->
+          <div class="tier-wrap">
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th>MOQ 阶梯</th>
+                  <th class="num">EXW 出厂</th>
+                  <th class="num">FOB 港交</th>
+                  <th class="num">DDP 海派</th>
+                  <th class="num">DDP 空派</th>
+                  <th class="num">箱数 / CBM</th>
+                </tr>
+              </thead>
+              <tbody id="tierTbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Real Deliverable Export Buttons -->
+          <div class="export-actions">
+            <button id="btnExportPdf" type="button" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>一键生成正式报价单 PDF（含 3D 效果图）</span>
+            </button>
+            <button id="btnExportShopify" type="button" class="btn btn-emerald">导出 Shopify 可导入 CSV</button>
+            <button id="btnDownloadN8n" type="button" class="btn btn-outline">下载可导入 n8n 工作流 JSON</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Section: Ready-to-Send Sales Copy + Real n8n/Dify Pipeline Architecture -->
+      <section class="bottom-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">03 · AUTOMATED EXPORT COPYWRITING</span>
+              <h2>一键生成可直接发送的外贸邮件与电商 Listing</h2>
+            </div>
+            <div class="seg-tabs">
+              <button type="button" class="seg-btn active" data-copy="email">英文正式报价邮件</button>
+              <button type="button" class="seg-btn" data-copy="shopify">Shopify 独立站详情</button>
+              <button type="button" class="seg-btn" data-copy="alibaba">阿里国际站 SEO</button>
+            </div>
+          </div>
+          <pre id="copyBox" class="copy-box"></pre>
+          <div class="copy-footer">
+            <span class="copy-note">所有价格、MOQ、材质与交期均与上方工厂 BOM 实时联动</span>
+            <button id="btnCopyText" type="button" class="btn btn-outline btn-sm">复制当前文案</button>
+          </div>
+        </div>
+
+        <div class="card arch-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">04 · PRODUCTION AI WORKFLOW DELIVERY</span>
+              <h2>工厂端到端自动化落地路径（已含可导入 n8n JSON）</h2>
+            </div>
+          </div>
+          <ol class="arch-list">
+            <li>
+              <strong>独立站 3D 定制插件嵌入（Shopify / WooCommerce）</strong>
+              <p>海外买家自助上传 Logo 预览 3D 水晶效果并提交询盘，替代人工反复 PS 做效果图，询盘转化率直接拉升。</p>
+            </li>
+            <li>
+              <strong>n8n 自动化报价与钉钉审批流（点击上方即可下载真实 JSON）</strong>
+              <p>Webhook 接住询盘 → 按贵厂 BOM 与货代价目表自动算价 → 自动生成英文报价 PDF 与回复邮件 → 推送钉钉业务群审批。</p>
+            </li>
+            <li>
+              <strong>Shopify + 阿里国际站批量铺品与 AI 场景图流水线</strong>
+              <p>白底图经 Flux/SD 批量生成欧美办公桌/颁奖礼场景图，结合 Dify 自动产出多语种 SEO 标题与五点，API 一键上架。</p>
+            </li>
+            <li>
+              <strong>按阶段小步快跑交付（首期 7 天上线可验证模块）</strong>
+              <p>提供全部源码、n8n/Dify 蓝图与业务团队实操培训。独立全栈与 AI 工程团队直连：<code>zid.liu11@gmail.com</code></p>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>CrystalCraft Studio v2.0 · MIT 开源可审计 · Three.js PBR Optical K9 Crystal + Commercial B2B Quoting Engine</span>
+      <span>支持按外贸工厂品类定制部署 · <a href="https://github.com/zidliu11-ops/crystal-ai-demo" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:600;">GitHub MIT 源码 ↗</a> · <a href="#crystal-tip" id="lnkOpenCrystalTip" style="color:#B45309;font-weight:600;">☕ 微信赞赏支持</a> · zid.liu11@gmail.com</span>
+    </footer>
+  </div>
+
+  <div id="crystalTipModal" class="crystal-tip-modal hidden" role="dialog" aria-modal="true" aria-labelledby="crystalTipTitle">
+    <div class="crystal-tip-box">
+      <div class="crystal-tip-top">
+        <div>
+          <h3 id="crystalTipTitle">支持 CrystalCraft Studio 开源维护 · 外贸 3D 定制</h3>
+          <div style="font-size:12px;color:#64748B;margin-top:2px;">MIT 开源前端演示 · 纯浏览器本地 3D 渲染与 PDF 生成</div>
+        </div>
+        <button id="btnCloseCrystalTip" type="button" class="crystal-tip-close" aria-label="关闭">&times;</button>
+      </div>
+      <div class="crystal-tip-pay">
+        <img src="https://zidliu11-ops.github.io/wechat-tip-qr.jpg" alt="微信赞赏码" />
+        <div>
+          <strong style="font-size:13px;color:#0F172A;">微信扫码随心赞赏 ☕</strong>
+          <p>如果这套 3D 打样 + BOM/CBM 报价工作台对贵厂或团队有启发，欢迎微信赞赏支持更新！需要按贵司品类定制 3D 选型报价或 n8n 自动化流？发邮件至 <code>zid.liu11@gmail.com</code>。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-outline btn-sm" href="https://github.com/zidliu11-ops/crystal-ai-demo" target="_blank" rel="noopener">查看 MIT 源码 ↗</a>
+        <a class="btn btn-outline btn-sm" href="https://zidliu11-ops.github.io/" target="_blank" rel="noopener">极简效率工坊主页 ↗</a>
+        <a class="btn btn-primary btn-sm" href="mailto:zid.liu11@gmail.com">邮件联系定制</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script type="module" src="./src/main.js"></script>
+  <script>
+    (function () {
+      var modal = document.getElementById('crystalTipModal');
+      var openBtn = document.getElementById('btnOpenCrystalTip');
+      var openLnk = document.getElementById('lnkOpenCrystalTip');
+      var closeBtn = document.getElementById('btnCloseCrystalTip');
+      function openModal(e) { if (e) e.preventDefault(); modal.classList.remove('hidden'); }
+      function closeModal() { modal.classList.add('hidden'); }
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (openLnk) openLnk.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    })();
+  </script>
+</body>
+</html>

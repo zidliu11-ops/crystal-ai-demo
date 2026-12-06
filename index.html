@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrystalCraft Studio — 3D 光学水晶在线定制、外贸 BOM 报价 PDF 与 AI 自动化工作台</title>
   <meta name="description" content="专为跨境定制水晶礼盒工厂打造：Three.js 物理级 3D K9 水晶实时旋转预览、客户 Logo 激光内雕、透明工厂 BOM/CBM 运费核算、一键导出带 3D 图的英文正式报价 PDF、Shopify CSV 与 n8n 自动化工作流。" />
+  <meta property="og:image" content="https://zidliu11-ops.github.io/wechat-tip-qr.jpg" />
+  <style>.crystal-tip-modal{z-index:90;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:#0f172a8c;place-items:center;padding:18px;display:grid;position:fixed;inset:0}.crystal-tip-modal.hidden{display:none!important}.crystal-tip-box{background:#fff;border-radius:16px;flex-direction:column;gap:14px;width:100%;max-width:480px;padding:22px;display:flex;box-shadow:0 20px 50px #0f172a40}.crystal-tip-top{justify-content:space-between;align-items:flex-start;gap:12px;display:flex}.crystal-tip-top h3{color:#0f172a;margin:0;font-size:16px}.crystal-tip-close{cursor:pointer;color:#475569;background:#f1f5f9;border:none;border-radius:7px;width:28px;height:28px;font-size:18px}.crystal-tip-pay{background:#fafbfd;border:1px solid #e2e8f0;border-radius:10px;align-items:center;gap:14px;padding:12px;display:flex}.crystal-tip-pay img{object-fit:cover;border:1px solid #e2e8f0;border-radius:8px;flex-shrink:0;width:108px;height:108px}.crystal-tip-pay p{color:#475569;margin:4px 0 0;font-size:12.5px;line-height:1.55}</style>
   <script type="module" crossorigin src="./index-Ck-JZTLP.js"></script>
   <link rel="stylesheet" crossorigin href="./index-CXuZPccX.css">
 </head>
@@ -32,6 +34,7 @@
         <div class="top-actions">
           <button id="btnDownloadN8nTop" type="button" class="btn btn-outline btn-sm">下载 n8n 自动化工作流 (.json)</button>
           <button id="btnExportPdfTop" type="button" class="btn btn-primary btn-sm">导出英文正式报价单 PDF</button>
+          <button id="btnOpenCrystalTip" type="button" class="btn btn-outline btn-sm">☕ 赞赏 / 定制</button>
         </div>
       </div>
     </header>
@@ -322,11 +325,49 @@
     </main>
 
     <footer class="footer">
-      <span>CrystalCraft Studio v2.0 · Real-Time Three.js PBR Optical K9 Crystal + Commercial B2B Quoting Engine</span>
-      <span>支持按外贸工厂品类（水晶 / 奖杯 / 礼盒 / 保温杯 / 包装定制）专属定制部署 · zid.liu11@gmail.com</span>
+      <span>CrystalCraft Studio v2.0 · MIT 开源可审计 · Three.js PBR Optical K9 Crystal + Commercial B2B Quoting Engine</span>
+      <span>支持按外贸工厂品类定制部署 · <a href="https://github.com/zidliu11-ops/crystal-ai-demo" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:600;">GitHub MIT 源码 ↗</a> · <a href="#crystal-tip" id="lnkOpenCrystalTip" style="color:#B45309;font-weight:600;">☕ 微信赞赏支持</a> · zid.liu11@gmail.com</span>
     </footer>
   </div>
 
+  <div id="crystalTipModal" class="crystal-tip-modal hidden" role="dialog" aria-modal="true" aria-labelledby="crystalTipTitle">
+    <div class="crystal-tip-box">
+      <div class="crystal-tip-top">
+        <div>
+          <h3 id="crystalTipTitle">支持 CrystalCraft Studio 开源维护 · 外贸 3D 定制</h3>
+          <div style="font-size:12px;color:#64748B;margin-top:2px;">MIT 开源前端演示 · 纯浏览器本地 3D 渲染与 PDF 生成</div>
+        </div>
+        <button id="btnCloseCrystalTip" type="button" class="crystal-tip-close" aria-label="关闭">&times;</button>
+      </div>
+      <div class="crystal-tip-pay">
+        <img src="https://zidliu11-ops.github.io/wechat-tip-qr.jpg" alt="微信赞赏码" />
+        <div>
+          <strong style="font-size:13px;color:#0F172A;">微信扫码随心赞赏 ☕</strong>
+          <p>如果这套 3D 打样 + BOM/CBM 报价工作台对贵厂或团队有启发，欢迎微信赞赏支持更新！需要按贵司品类定制 3D 选型报价或 n8n 自动化流？发邮件至 <code>zid.liu11@gmail.com</code>。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-outline btn-sm" href="https://github.com/zidliu11-ops/crystal-ai-demo" target="_blank" rel="noopener">查看 MIT 源码 ↗</a>
+        <a class="btn btn-outline btn-sm" href="https://zidliu11-ops.github.io/" target="_blank" rel="noopener">极简效率工坊主页 ↗</a>
+        <a class="btn btn-primary btn-sm" href="mailto:zid.liu11@gmail.com">邮件联系定制</a>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status"></div>
+  <script>
+    (function () {
+      var modal = document.getElementById('crystalTipModal');
+      var openBtn = document.getElementById('btnOpenCrystalTip');
+      var openLnk = document.getElementById('lnkOpenCrystalTip');
+      var closeBtn = document.getElementById('btnCloseCrystalTip');
+      function openModal(e) { if (e) e.preventDefault(); modal.classList.remove('hidden'); }
+      function closeModal() { modal.classList.add('hidden'); }
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (openLnk) openLnk.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    })();
+  </script>
 </body>
 </html>
